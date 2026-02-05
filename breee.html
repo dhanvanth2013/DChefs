@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Chef’s Recipe Collection</title>
+<style>
+  /* Reset */
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    font-family: 'Georgia', serif;
+    background-color: #1b1b1b;
+    color: #f5f5f5;
+    line-height:1.6;
+  }
+
+  header {
+    background-color: #111;
+    padding:40px 20px;
+    text-align:center;
+    border-bottom: 2px solid #c59d5f;
+  }
+
+  header h1 {
+    font-size:42px;
+    color:#c59d5f;
+    letter-spacing:2px;
+    margin-bottom:10px;
+  }
+
+  header p {
+    font-size:18px;
+    color:#f5f5f5;
+    font-style:italic;
+  }
+
+  .categories {
+    text-align:center;
+    padding:20px;
+    background-color:#222;
+  }
+
+  .categories button {
+    margin:6px;
+    padding:10px 20px;
+    border:none;
+    background-color:#c59d5f;
+    color:#111;
+    font-weight:bold;
+    border-radius:25px;
+    cursor:pointer;
+    transition:0.3s;
+  }
+
+  .categories button:hover {
+    background-color:#f5f5f5;
+    color:#111;
+  }
+
+  .recipes {
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+    gap:25px;
+    padding:40px;
+  }
+
+  .recipe-card {
+    background-color:#2a2a2a;
+    padding:25px;
+    border-radius:15px;
+    box-shadow:0 6px 15px rgba(0,0,0,0.5);
+    cursor:pointer;
+    transition:transform 0.2s, box-shadow 0.2s;
+  }
+
+  .recipe-card:hover {
+    transform:translateY(-5px);
+    box-shadow:0 12px 25px rgba(0,0,0,0.7);
+  }
+
+  .recipe-card h3 {
+    color:#c59d5f;
+    margin-bottom:10px;
+  }
+
+  .recipe-card p {
+    color:#ddd;
+    font-size:14px;
+  }
+
+  .recipe-details {
+    max-width:800px;
+    margin:30px auto;
+    padding:30px;
+    background-color:#111;
+    border-radius:15px;
+    box-shadow:0 6px 20px rgba(0,0,0,0.7);
+    display:none;
+    animation: fadeIn 0.3s ease;
+  }
+
+  .recipe-details h2 { color:#c59d5f; margin-bottom:15px; }
+  .recipe-details h3 { margin-top:20px; margin-bottom:10px; color:#f5f5f5; }
+  .recipe-details ul, .recipe-details ol { margin-left:20px; margin-bottom:10px; }
+  .recipe-details li { margin-bottom:5px; }
+
+  .close-btn {
+    display:inline-block;
+    margin-bottom:15px;
+    padding:6px 12px;
+    background-color:#c59d5f;
+    color:#111;
+    border-radius:15px;
+    cursor:pointer;
+    font-weight:bold;
+  }
+
+  footer {
+    text-align:center;
+    padding:20px;
+    background-color:#111;
+    color:#aaa;
+    font-size:14px;
+    border-top:2px solid #c59d5f;
+    margin-top:50px;
+  }
+
+  @keyframes fadeIn {
+    from {opacity:0; transform:translateY(-10px);}
+    to {opacity:1; transform:translateY(0);}
+  }
+
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Michelin Chef Recipes</h1>
+  <p>Luxury dishes inspired by Gordon Ramsay's Hells Kitchen</p>
+</header>
+
+<div class="categories">
+  <button onclick="filterRecipes('all')">All</button>
+  <button onclick="filterRecipes('breakfast')">Breakfast</button>
+  <button onclick="filterRecipes('lunch')">Lunch</button>
+  <button onclick="filterRecipes('dinner')">Dinner</button>
+  <button onclick="filterRecipes('dessert')">Dessert</button>
+  <button onclick="filterRecipes('indian')">Indian Food</button>
+</div>
+
+<div class="recipes" id="recipeList"></div>
+
+<div id="recipeDetails" class="recipe-details">
+  <span class="close-btn" onclick="closeDetails()">✕ Close</span>
+  <div id="detailsContent"></div>
+</div>
+
+<footer>
+  © 2026 Michelin Chef Recipes | Crafted with passion 🍽️
+</footer>
+
+<script>
+const recipes = [
+  {name:"English Breakfast",category:"breakfast",
+   ingredients:["2 eggs","2 sausages","2 slices bacon","1 cup baked beans","1 tomato","1 cup mushrooms","2 slices toast","Butter","Salt & pepper"],
+   instructions:["Fry sausages until golden.","Cook bacon until crispy.","Fry mushrooms and tomato.","Fry eggs.","Warm beans and toast.","Plate and serve."]},
+  {name:"Pancakes",category:"breakfast",
+   ingredients:["1 cup flour","2 tbsp sugar","1 tsp baking powder","Pinch salt","1 cup milk","1 egg","2 tbsp melted butter","Butter","Maple syrup"],
+   instructions:["Mix dry ingredients.","Whisk wet ingredients and combine.","Heat pan with butter.","Pour batter, cook until bubbles appear, then flip.","Serve with syrup."]},
+  {name:"Vegetable Sandwich",category:"lunch",
+   ingredients:["4 slices bread","1 cucumber sliced","1 tomato sliced","1 carrot grated","Lettuce leaves","Mayonnaise or hummus","Salt & pepper"],
+   instructions:["Spread mayo/hummus on bread.","Layer vegetables.","Season.","Top with bread.","Cut and serve."]},
+  {name:"Chicken Caesar Salad",category:"lunch",
+   ingredients:["2 chicken breasts","4 cups romaine lettuce","1/4 cup parmesan","1/2 cup croutons","2 tbsp Caesar dressing","Salt & pepper"],
+   instructions:["Grill chicken and slice.","Mix lettuce, parmesan, croutons.","Add dressing and toss.","Top with chicken.","Serve immediately."]},
+  {name:"Roast Chicken",category:"dinner",
+   ingredients:["1 whole chicken","2 tbsp olive oil","1 tsp rosemary","1 tsp thyme","Salt & pepper"],
+   instructions:["Preheat oven to 200°C.","Rub chicken with oil and spices.","Roast 1–1.5 hours until cooked.","Let rest 10 min and serve."]},
+  {name:"Grilled Salmon",category:"dinner",
+   ingredients:["2 salmon fillets","1 tbsp olive oil","Salt & pepper","Lemon slices"],
+   instructions:["Preheat grill.","Brush salmon with oil.","Grill 5–6 min each side.","Serve with lemon."]},
+  {name:"Victoria Sponge Cake",category:"dessert",
+   ingredients:["200g flour","200g sugar","200g butter","4 eggs","2 tsp baking powder","Jam & cream"],
+   instructions:["Preheat oven 180°C.","Cream butter and sugar, add eggs.","Fold in flour & baking powder.","Bake 25–30 min.","Cool, slice, fill with jam & cream."]},
+  {name:"Chocolate Brownies",category:"dessert",
+   ingredients:["200g chocolate","150g butter","150g sugar","3 eggs","100g flour","Pinch salt"],
+   instructions:["Preheat oven 180°C.","Melt chocolate & butter.","Mix in sugar & eggs.","Fold in flour.","Bake 20–25 min.","Cool and cut."]},
+  {name:"Butter Chicken",category:"indian",
+   ingredients:["500g chicken","1 cup tomato puree","1/2 cup cream","2 tbsp butter","1 tsp ginger-garlic paste","Spices","Salt"],
+   instructions:["Marinate chicken with spices 30 min.","Cook chicken in butter.","Add tomato puree, simmer 10 min.","Add cream, simmer 5 min.","Serve with rice or naan."]},
+  {name:"Paneer Tikka",category:"indian",
+   ingredients:["250g paneer","1/2 cup yogurt","1 tbsp ginger-garlic paste","Spices","1 tbsp oil","Salt"],
+   instructions:["Marinate paneer in yogurt & spices 1 hr.","Skewer and grill until golden.","Serve with mint chutney."]},
+  {name:"Biryani",category:"indian",
+   ingredients:["2 cups basmati rice","500g meat","Spices","Onion, tomatoes","Yogurt","Oil","Salt"],
+   instructions:["Cook rice until 70% done.","Cook meat with spices.","Layer rice and meat in pot.","Cook on low heat 20 min.","Serve hot."]},
+  {name:"Masala Dosa",category:"indian",
+   ingredients:["Dosa batter","Potato filling","Oil","Chutney","Sambar"],
+   instructions:["Heat non-stick pan.","Pour batter to form thin dosa.","Cook until crisp.","Add potato filling.","Fold and serve with chutney & sambar."]}
+];
+
+const recipeList = document.getElementById('recipeList');
+const detailsDiv = document.getElementById('recipeDetails');
+const detailsContent = document.getElementById('detailsContent');
+
+function showRecipes(list){
+  recipeList.innerHTML='';
+  list.forEach((r,i)=>{
+    const card=document.createElement('div');
+    card.className='recipe-card';
+    card.innerHTML=`<h3>${r.name}</h3><p>Click to view recipe</p>`;
+    card.onclick=()=>showDetails(i);
+    recipeList.appendChild(card);
+  });
+}
+
+function filterRecipes(category){
+  if(category==='all') showRecipes(recipes);
+  else showRecipes(recipes.filter(r=>r.category===category));
+  closeDetails();
+}
+
+function showDetails(index){
+  const r = recipes[index];
+  let html=`<h2>${r.name}</h2>`;
+  html+=`<h3>Ingredients:</h3><ul>${r.ingredients.map(i=>`<li>${i}</li>`).join('')}</ul>`;
+  html+=`<h3>Instructions:</h3><ol>${r.instructions.map(s=>`<li>${s}</li>`).join('')}</ol>`;
+  detailsContent.innerHTML=html;
+  detailsDiv.style.display='block';
+  window.scrollTo({ top: detailsDiv.offsetTop-20, behavior:'smooth' });
+}
+
+function closeDetails(){
+  detailsDiv.style.display='none';
+}
+
+// Initialize
+showRecipes(recipes);
+
+</script>
+</body>
+</html>
